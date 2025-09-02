@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UK Customs Alcohol Allowance Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 600px;
+        }
+        .input-label {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        .result-box {
+            border-left: 4px solid;
+            border-radius: 0.25rem;
+        }
+        .bg-green-100 {
+            background-color: #d1fae5;
+        }
+        .bg-red-100 {
+            background-color: #fee2e2;
+        }
+        .border-green-500 {
+            border-color: #10b981;
+        }
+        .border-red-500 {
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="container mx-auto p-6 bg-white rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">Duty-Free Allowance</h1>
+        <p class="text-center text-sm text-gray-500 mb-8">UK Alcohol Allowance Calculator (for travellers aged 17+)</p>
+
+        <!-- User ID display for persistence tracking -->
+        <p id="userIdDisplay" class="text-xs text-gray-400 text-center mb-4 truncate"></p>
+
+        <!-- Still Wine Section -->
+        <div class="mb-6">
+            <label for="stillWine" class="block text-gray-700 font-semibold mb-2">Still Wine (max 18L)</label>
+            <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                <input type="number" id="stillWine" placeholder="Litres" step="0.1" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" readonly>
+                <div class="flex w-full sm:w-auto space-x-2">
+                    <button onclick="addInput('stillWine', 0.75, 1)" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-300 transition-all duration-200 active:scale-95 w-full">Add 75cl Bottle</button>
+                    <button onclick="addInput('stillWine', 6 * 0.75, 6)" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-300 transition-all duration-200 active:scale-95 w-full">Add 6 Bottles</button>
+                    <button onclick="addInput('stillWine', 12 * 0.75, 12)" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-300 transition-all duration-200 active:scale-95 w-full">Add 12 Bottles</button>
+                    <button onclick="addInput('stillWine', -0.75, -1)" class="bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-all duration-200 active:scale-95 w-full">Remove 1 Bottle</button>
+                </div>
+            </div>
+            <div id="stillWineResultVolume" class="result-box mt-3 p-4">
+                <p class="text-sm font-medium text-gray-500">Connecting...</p>
+            </div>
+            <div id="stillWineResultBottles" class="result-box mt-3 p-4">
+                <p class="text-sm font-medium text-gray-500">Connecting...</p>
+            </div>
+        </div>
+
+        <!-- Spirits/Other Drinks Section -->
+        <div class="mb-6">
+            <label for="spirits" class="block text-gray-700 font-semibold mb-2">Spirits (>22% ABV, max 4L)</label>
+            <div class="flex items-center space-x-2 mb-2">
+                <input type="number" id="spirits" placeholder="Litres" step="0.1" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" readonly>
+                <button onclick="addInput('spirits', 0.7, 1)" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-300 transition-all duration-200 active:scale-95">Add 70cl Bottle</button>
+                <button onclick="addInput('spirits', -0.7, -1)" class="bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-all duration-200 active:scale-95">Remove 1 Bottle</button>
+            </div>
+            <label for="otherDrinks" class="block text-gray-700 font-semibold mb-2">Other Drinks (&lt;22% ABV, max 9L)</label>
+            <div class="flex items-center space-x-2">
+                <input type="number" id="otherDrinks" placeholder="Litres" step="0.1" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" readonly>
+                <button onclick="addInput('otherDrinks', 0.75, 1)" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-300 transition-all duration-200 active:scale-95">Add 75cl Bottle</button>
+                <button onclick="addInput('otherDrinks', -0.75, -1)" class="bg-red-500 text-white px-4 py-3 rounded-lg hover:bg-red-600 transition-all duration-200 active:scale-95">Remove 1 Bottle</button>
+            </div>
+            <p class="text-sm text-gray-500 mt-2">
+                You can bring either 4L of spirits OR 9L of other drinks, or a proportional combination of both.
+            </p>
+            <div id="combinedResult" class="result-box mt-3 p-4">
+                <p class="text-sm font-medium text-gray-500">Connecting...</p>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="mt-8 text-center">
+            <button onclick="resetCalculator()" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-all duration-200 active:scale-95">Reset All</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc, setLogLevel, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Log all Firebase debug info to the console.
+        setLogLevel('debug');
+        
+        // Firebase configuration and initialization
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Initialize Firebase services
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Define the allowances
+        const allowances = {
+            stillWine: { limit: 18, resultId: 'stillWineResult' },
+            spirits: { limit: 4 },
+            otherDrinks: { limit: 9 }
+        };
+
+        // Get input elements
+        const stillWineInput = document.getElementById('stillWine');
+        const spiritsInput = document.getElementById('spirits');
+        const otherDrinksInput = document.getElementById('otherDrinks');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const combinedResult = document.getElementById('combinedResult');
+        const stillWineResultVolume = document.getElementById('stillWineResultVolume');
+        const stillWineResultBottles = document.getElementById('stillWineResultBottles');
+        
+        let userDocRef = null;
+
+        // Sign in anonymously if no custom token is available and set up listener
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                try {
+                    await (initialAuthToken ? signInWithCustomToken(auth, initialAuthToken) : signInAnonymously(auth));
+                } catch (error) {
+                    console.error("Firebase Auth error:", error);
+                    // Handle a graceful fallback if auth fails
+                    displayError("Error initializing. Please try again later.");
+                }
+            } else {
+                const userId = user.uid;
+                userIdDisplay.textContent = `User ID: ${userId}`;
+
+                userDocRef = doc(db, 'artifacts', appId, 'users', userId, 'allowance-data', 'current-trip');
+                
+                // Set up real-time listener for the document
+                onSnapshot(userDocRef, (docSnap) => {
+                    const data = docSnap.exists() ? docSnap.data() : { stillWine: { volume: 0, bottles: 0 }, spirits: { volume: 0, bottles: 0 }, otherDrinks: { volume: 0, bottles: 0 } };
+                    
+                    stillWineInput.value = data.stillWine.volume.toFixed(2);
+                    spiritsInput.value = data.spirits.volume.toFixed(2);
+                    otherDrinksInput.value = data.otherDrinks.volume.toFixed(2);
+
+                    updateDisplay(data);
+                });
+            }
+        });
+
+        async function updateDataInDatabase(data) {
+            if (!userDocRef) {
+                console.warn("Database not ready. Please wait for the app to initialize.");
+                return;
+            }
+            try {
+                await setDoc(userDocRef, data);
+            } catch (e) {
+                console.error("Error writing document: ", e);
+            }
+        }
+
+        window.addInput = async function (inputId, volumeChange, bottleChange) {
+            if (!userDocRef) {
+                console.warn("Database not ready. Please wait for the app to initialize.");
+                return;
+            }
+            
+            // Fetch the most recent state to avoid conflicts
+            const docSnap = await getDoc(userDocRef);
+            const data = docSnap.exists() ? docSnap.data() : { stillWine: { volume: 0, bottles: 0 }, spirits: { volume: 0, bottles: 0 }, otherDrinks: { volume: 0, bottles: 0 } };
+            
+            // Update the values
+            data[inputId].volume = Math.max(0, data[inputId].volume + volumeChange);
+            data[inputId].bottles = Math.max(0, data[inputId].bottles + bottleChange);
+
+            await updateDataInDatabase(data);
+        }
+
+        window.resetCalculator = async function () {
+            if (!userDocRef) {
+                console.warn("Database not ready. Please wait for the app to initialize.");
+                return;
+            }
+            
+            const resetData = {
+                stillWine: { volume: 0, bottles: 0 },
+                spirits: { volume: 0, bottles: 0 },
+                otherDrinks: { volume: 0, bottles: 0 }
+            };
+            await updateDataInDatabase(resetData);
+        }
+
+        function updateDisplay(data) {
+            updateSingleAllowance('stillWine', data.stillWine);
+            updateCombinedAllowance(data.spirits, data.otherDrinks);
+        }
+
+        function updateSingleAllowance(type, itemData) {
+            const limit = allowances[type].limit;
+            const remaining = limit - itemData.volume;
+            const statusColor = remaining >= 0 ? 'text-green-800' : 'text-red-800';
+            const bgColor = remaining >= 0 ? 'bg-green-100' : 'bg-red-100';
+            const borderColor = remaining >= 0 ? 'border-green-500' : 'border-red-500';
+
+            // Update Volume Box
+            let volumeMessage = `Volume: ${itemData.volume.toFixed(2)}L`;
+            if (remaining < 0) {
+                volumeMessage += ` (OVER: ${Math.abs(remaining).toFixed(2)}L)`;
+            }
+            const volumeElement = document.getElementById(type + 'ResultVolume');
+            volumeElement.innerHTML = `<p class="text-sm font-medium ${statusColor}">${volumeMessage}</p>`;
+            volumeElement.className = `result-box mt-3 p-4 rounded-lg ${bgColor} ${borderColor}`;
+            
+            // Update Bottles Box
+            const bottleMessage = `Bottles: ${itemData.bottles}`;
+            const bottlesElement = document.getElementById(type + 'ResultBottles');
+            bottlesElement.innerHTML = `<p class="text-sm font-medium ${statusColor}">${bottleMessage}</p>`;
+            bottlesElement.className = `result-box mt-3 p-4 rounded-lg ${bgColor} ${borderColor}`;
+        }
+
+        function updateCombinedAllowance(spiritsData, otherDrinksData) {
+            const spiritsLimit = allowances.spirits.limit;
+            const otherDrinksLimit = allowances.otherDrinks.limit;
+            
+            const spiritsPercentage = spiritsData.volume / spiritsLimit;
+            const otherDrinksPercentage = otherDrinksData.volume / otherDrinksLimit;
+
+            const combinedPercentage = spiritsPercentage + otherDrinksPercentage;
+
+            const statusColor = combinedPercentage <= 1 ? 'text-green-800' : 'text-red-800';
+            const bgColor = combinedPercentage <= 1 ? 'bg-green-100' : 'bg-red-100';
+            const borderColor = combinedPercentage <= 1 ? 'border-green-500' : 'border-red-500';
+
+            let message = `Total allowance used: ${(combinedPercentage * 100).toFixed(0)}%.`;
+            if (combinedPercentage <= 1) {
+                const remainingPercentage = 1 - combinedPercentage;
+                message += ` You have ${Math.max(0, (spiritsLimit * remainingPercentage)).toFixed(2)}L of spirits OR ${Math.max(0, (otherDrinksLimit * remainingPercentage)).toFixed(2)}L of other drinks remaining.`;
+            } else {
+                message += ` OVER! You must pay tax and duty on all of it.`;
+            }
+            
+            combinedResult.innerHTML = `<p class="text-sm font-medium ${statusColor}">${message}</p>`;
+            combinedResult.className = `result-box mt-3 p-4 rounded-lg ${bgColor} ${borderColor}`;
+        }
+
+        function displayError(message) {
+            const stillWineResultVolume = document.getElementById('stillWineResultVolume');
+            const stillWineResultBottles = document.getElementById('stillWineResultBottles');
+            
+            stillWineResultVolume.innerHTML = `<p class="text-sm font-medium text-red-800">${message}</p>`;
+            stillWineResultVolume.className = `result-box mt-3 p-4 rounded-lg bg-red-100 border-red-500`;
+
+            stillWineResultBottles.innerHTML = `<p class="text-sm font-medium text-red-800">${message}</p>`;
+            stillWineResultBottles.className = `result-box mt-3 p-4 rounded-lg bg-red-100 border-red-500`;
+        }
+    </script>
+</body>
+</html>
